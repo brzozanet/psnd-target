@@ -52,14 +52,6 @@ Nie należy traktować poziomu wskazanego przez wskaźnik jako gwarancji ruchu r
 - **Pokazuj etykietę celu** - włącza lub wyłącza dymek celu.
 - **Wielkość tekstu** - bardzo mała, mała, normalna, duża lub bardzo duża; domyślnie normalna.
 
-## 📥 Instalacja
-
-1. Otwórz TradingView i przejdź do edytora Pine.
-2. Skopiuj zawartość pliku `PSND Target.pine`.
-3. Wklej skrypt do edytora Pine.
-4. Dodaj wskaźnik do wykresu przyciskiem **Dodaj na wykres**.
-5. W ustawieniach wskaźnika wybierz strefę czasową i dostosuj wygląd linii oraz etykiety.
-
 ## 🎨 Dostosowanie
 
 Główne elementy można zmieniać w ustawieniach wskaźnika:
