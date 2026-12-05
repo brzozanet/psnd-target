@@ -1,0 +1,23 @@
+# System operacyjny (Windows / macOS / Linux)
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# VS Code - ignoruj ustawienia lokalne, ale zachowaj instrukcje Copilota
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Lokalne eksperymenty AI / prywatne notatki (opcjonalnie)
+*.log
+scratchpad/
+private/
+screenshots/
+
+# Eksporty danych z wykresów TradingView (często ciężkie pliki CSV)
+*.csv
+
+# Zabezpieczenie na przyszłość
+node_modules/
+.env
+.env.*
