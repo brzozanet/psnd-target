@@ -14,7 +14,7 @@ color targetLineColor = input.color(color.yellow, title = "Kolor linii", group =
 color achievedTargetColor = input.color(color.green, title = "Kolor po zrealizowaniu", tooltip = "Kolor linii i etykiety po dotknięciu celu.", group = targetGroup)
 int targetLineWidth = input.int(2, minval = 1, maxval = 5, title = "Grubość linii", group = targetGroup)
 string targetLineStyleInput = input.string(
-     "Ciągła",
+     "Kropkowana",
      options = ["Ciągła", "Kreskowana", "Kropkowana"],
      title = "Styl linii",
      group = targetGroup)
@@ -98,7 +98,7 @@ if isNewTradingDay
             targetLabel := label.new(
                  x = targetEndTime,
                  y = targetLevel,
-                 text = "Cel: " + str.tostring(targetLevel, format.mintick),
+                 text = "CEL: " + str.tostring(targetLevel, format.mintick),
                  xloc = xloc.bar_time,
                  yloc = yloc.price,
                  color = color.new(targetLineColor, 70),
