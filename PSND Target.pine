@@ -1,7 +1,6 @@
 //@version=6
-indicator("PSND Target", shorttitle = "PSND Target", overlay = true, max_lines_count = 3, max_labels_count = 1)
+indicator("PSND Target [brzozanet]", shorttitle = "PSND Target [brzozanet]", overlay = true, max_lines_count = 3, max_labels_count = 1)
 
-const string dateGroup = "Linie wyznaczające dni"
 const string targetGroup = "Linia celu"
 const string labelGroup = "Etykieta"
 
@@ -11,15 +10,8 @@ string selectedTimeZone = input.string(
      tooltip = "Wpisz strefę IANA, np. Europe/Warsaw, Etc/UTC, America/New_York lub Asia/Tokyo.",
      group = "Dzień")
 
-color dateLineColor = input.color(color.aqua, title = "Kolor linii", group = dateGroup)
-int dateLineWidth = input.int(1, minval = 1, maxval = 5, title = "Grubość linii", group = dateGroup)
-string dateLineStyleInput = input.string(
-     "Kreskowana",
-     options = ["Ciągła", "Kreskowana", "Kropkowana"],
-     title = "Styl linii",
-     group = dateGroup)
-
 color targetLineColor = input.color(color.yellow, title = "Kolor linii", group = targetGroup)
+color achievedTargetColor = input.color(color.green, title = "Kolor po zrealizowaniu", tooltip = "Kolor linii i etykiety po dotknięciu celu.", group = targetGroup)
 int targetLineWidth = input.int(2, minval = 1, maxval = 5, title = "Grubość linii", group = targetGroup)
 string targetLineStyleInput = input.string(
      "Ciągła",
@@ -30,7 +22,13 @@ string targetLineStyleInput = input.string(
 bool showTargetLabel = input.bool(
      true,
      title = "Pokazuj etykietę celu",
-     tooltip = "Etykieta pokazuje wartość poziomu 1,0 rozszerzenia trendowego i informację, czy cena go dotknęła.",
+     tooltip = "Etykieta pokazuje cenę celu i informację, czy cena ją dotknęła.",
+     group = labelGroup)
+
+string targetLabelSizeInput = input.string(
+     "Normalna",
+     options = ["Bardzo mała", "Mała", "Normalna", "Duża", "Bardzo duża"],
+     title = "Wielkość tekstu",
      group = labelGroup)
 
 getLineStyle(string selectedStyle) =>
@@ -39,8 +37,16 @@ getLineStyle(string selectedStyle) =>
         "Kreskowana" => line.style_dashed
         => line.style_dotted
 
-string dateLineStyle = getLineStyle(dateLineStyleInput)
+getLabelSize(string selectedSize) =>
+    switch selectedSize
+        "Bardzo mała" => size.auto
+        "Mała" => size.tiny
+        "Normalna" => size.small
+        "Bardzo duża" => size.huge
+        => size.large
+
 string targetLineStyle = getLineStyle(targetLineStyleInput)
+string targetLabelSize = getLabelSize(targetLabelSizeInput)
 
 int barYear = year(time, selectedTimeZone)
 int barMonth = month(time, selectedTimeZone)
@@ -54,8 +60,6 @@ var float activeDayHigh = na
 var float activeDayLow = na
 var bool hasActiveDayData = false
 
-var line previousDateLine = na
-var line currentDateLine = na
 var line targetLine = na
 var label targetLabel = na
 
@@ -94,28 +98,13 @@ if isNewTradingDay
             targetLabel := label.new(
                  x = targetEndTime,
                  y = targetLevel,
-                 text = "Cel 1,0: " + str.tostring(targetLevel, format.mintick),
+                 text = "Cel: " + str.tostring(targetLevel, format.mintick),
                  xloc = xloc.bar_time,
                  yloc = yloc.price,
                  color = color.new(targetLineColor, 70),
                  textcolor = targetLineColor,
                  style = label.style_label_left,
-                 size = size.tiny)
-
-    if not na(previousDateLine)
-        previousDateLine.delete()
-
-    previousDateLine := currentDateLine
-    currentDateLine := line.new(
-         x1 = dayStartTime,
-         y1 = close - syminfo.mintick,
-         x2 = dayStartTime,
-         y2 = close + syminfo.mintick,
-         xloc = xloc.bar_time,
-         extend = extend.both,
-         color = dateLineColor,
-         width = dateLineWidth,
-         style = dateLineStyle)
+                 size = targetLabelSize)
 
     activeDayOpen := open
     activeDayHigh := high
@@ -134,6 +123,7 @@ if isTradingDay
             targetTouched := true
             targetEndTime := time
             targetLine.set_x2(targetEndTime)
+            targetLine.set_color(achievedTargetColor)
 
             if not na(targetLabel)
                 targetLabel.delete()
@@ -143,10 +133,10 @@ if isTradingDay
                 targetLabel := label.new(
                      x = targetEndTime,
                      y = targetLevel,
-                     text = "Cel 1,0: " + str.tostring(targetLevel, format.mintick) + " • dotknięty",
+                     text = "CEL: " + str.tostring(targetLevel, format.mintick) + " • ZREALIZOWANY",
                      xloc = xloc.bar_time,
                      yloc = yloc.price,
-                     color = color.new(targetLineColor, 70),
-                     textcolor = targetLineColor,
+                     color = color.new(achievedTargetColor, 70),
+                     textcolor = achievedTargetColor,
                      style = label.style_label_left,
-                     size = size.tiny)
+                     size = targetLabelSize)
